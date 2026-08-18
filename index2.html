@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LifeHub — What do you need help with today?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12141C;
+    --bg-2:#181B26;
+    --card:#1E212D;
+    --line:rgba(232,231,240,0.09);
+    --text:#E8E7F0;
+    --dim:#9A9AB0;
+    --coral:#FF7A59;
+    --coral-dim:rgba(255,122,89,0.15);
+    --mint:#5FD9B4;
+    --gold:#F2C94C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+  .fr{ font-family:'Fraunces',serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+  .wrap{ max-width:600px; margin:0 auto; padding:0 20px; }
+  a{ color:inherit; }
+  button{ font-family:inherit; cursor:pointer; }
+  input, textarea{ font-family:inherit; }
+
+  nav{
+    position:sticky; top:0; z-index:50; background:rgba(18,20,28,0.9); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); padding:16px 20px; display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{ font-family:'Fraunces',serif; font-weight:700; font-size:19px; }
+  .brand .dot{ color:var(--coral); }
+  .navlinks{ display:flex; gap:14px; font-size:12px; color:var(--dim); overflow-x:auto; }
+  .navlinks a{ white-space:nowrap; text-decoration:none; }
+
+  .hero{ padding:56px 20px 40px; text-align:center; background:radial-gradient(120% 80% at 50% -10%, rgba(255,122,89,0.14), transparent 55%); }
+  .hero .eyebrow{ font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--coral); margin-bottom:14px; }
+  .hero h1{ font-size:34px; line-height:1.15; margin-bottom:10px; }
+  .hero p{ color:var(--dim); font-size:14px; max-width:380px; margin:0 auto 26px; }
+
+  .command-box{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px;
+    display:flex; align-items:center; gap:6px; box-shadow:0 20px 40px rgba(0,0,0,0.35);
+  }
+  .command-box input{
+    flex:1; background:transparent; border:none; outline:none; color:var(--text);
+    font-size:14px; padding:14px 12px;
+  }
+  .command-box input::placeholder{ color:#6b6b80; }
+  .command-box button{
+    background:var(--coral); color:#1a0f0a; border:none; padding:13px 18px; border-radius:9px;
+    font-size:13px; font-weight:600;
+  }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:16px; }
+  .chip{
+    background:var(--card); border:1px solid var(--line); color:var(--dim); font-size:12px;
+    padding:8px 13px; border-radius:20px;
+  }
+  .chip:hover{ border-color:var(--coral); color:var(--text); }
+
+  .router-msg{
+    display:none; margin-top:16px; padding:12px 16px; background:var(--coral-dim);
+    border:1px solid rgba(255,122,89,0.35); border-radius:10px; font-size:13px; color:var(--coral);
+  }
+  .router-msg.show{ display:block; }
+
+  section{ padding:40px 20px; border-bottom:1px solid var(--line); }
+  .section-head{ display:flex; align-items:baseline; gap:10px; margin-bottom:6px; }
+  .section-head .emoji{ font-size:20px; }
+  .section-head h2{ font-size:22px; }
+  .section-sub{ color:var(--dim); font-size:13px; margin-bottom:22px; }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:14px; }
+  .row{ display:flex; gap:10px; align-items:center; }
+  .field-label{ font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); margin-bottom:8px; }
+  input[type=text], input[type=number]{
+    width:100%; background:var(--bg-2); border:1px solid var(--line); border-radius:8px; color:var(--text);
+    padding:11px 12px; font-size:14px; outline:none;
+  }
+  input:focus{ border-color:var(--coral); }
+  .btn{
+    background:var(--coral); color:#1a0f0a; border:none; padding:11px 18px; border-radius:8px;
+    font-size:13px; font-weight:600; white-space:nowrap;
+  }
+  .btn.ghost{ background:transparent; border:1px solid var(--line); color:var(--text); }
+  .btn.mint{ background:var(--mint); }
+
+  /* decision maker */
+  .vs-row{ display:flex; gap:10px; margin-bottom:14px; }
+  .vs-row input{ flex:1; }
+  .factor-row{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .factor-row input[type=text]{ flex:1; }
+  .factor-row select{ background:var(--bg-2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:10px; font-size:13px; }
+  .result{ margin-top:16px; padding:16px; border-radius:10px; background:var(--bg-2); border:1px solid var(--line); text-align:center; }
+  .result .winner{ font-family:'Fraunces',serif; font-size:24px; color:var(--mint); margin:6px 0; }
+  .bar-wrap{ height:8px; background:var(--bg); border-radius:4px; overflow:hidden; display:flex; margin-top:10px; }
+  .bar-a{ background:var(--coral); }
+  .bar-b{ background:var(--mint); }
+
+  /* budget */
+  .expense-item{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+  .expense-item .amt{ color:var(--coral); }
+  .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .stat{ background:var(--bg-2); border-radius:8px; padding:12px; text-align:center; }
+  .stat .num{ font-family:'JetBrains Mono',monospace; font-size:19px; color:var(--mint); }
+  .stat .lbl{ font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:0.08em; margin-top:3px; }
+
+  /* converter */
+  .conv-row{ display:flex; gap:10px; align-items:center; }
+  select.currency{ background:var(--bg-2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:11px; font-size:13px; }
+  .conv-result{ margin-top:14px; font-family:'Fraunces',serif; font-size:26px; color:var(--gold); text-align:center; }
+
+  /* planner */
+  .task{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); }
+  .task .box{ width:18px; height:18px; border:1px solid var(--dim); border-radius:4px; flex-shrink:0; cursor:pointer; }
+  .task.done .box{ background:var(--mint); border-color:var(--mint); }
+  .task.done .txt{ text-decoration:line-through; color:var(--dim); }
+  .task .txt{ flex:1; font-size:14px; }
+  .task .del{ color:var(--dim); font-size:12px; cursor:pointer; }
+
+  .soon-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .soon-card{ background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .soon-card .emoji{ font-size:22px; margin-bottom:8px; display:block; }
+  .soon-card h3{ font-size:14px; margin-bottom:4px; }
+  .soon-card p{ font-size:11px; color:var(--dim); }
+  .badge{ display:inline-block; margin-top:8px; font-size:9px; letter-spacing:0.08em; text-transform:uppercase; color:var(--dim); border:1px solid var(--line); padding:3px 8px; border-radius:20px; }
+
+  footer{ padding:36px 20px; text-align:center; }
+  footer p{ font-size:12px; color:var(--dim); }
+</style>
+</head>
+<body>
+
+  <nav>
+    <div class="brand">Life<span class="dot">Hub</span></div>
+    <div class="navlinks">
+      <a href="#decision">Decide</a>
+      <a href="#money">Money</a>
+      <a href="#student">Student</a>
+      <a href="#planner">Planner</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div class="eyebrow">Your Personal Helper</div>
+    <h1 class="fr">What do you need<br>help with today?</h1>
+    <p>Tell us your problem in plain words — we'll take you straight to the right tool.</p>
+
+    <div class="command-box">
+      <input type="text" id="commandInput" placeholder="e.g. Mujhe apna budget banana hai..." />
+      <button id="commandGo">Go</button>
+    </div>
+    <div class="router-msg" id="routerMsg"></div>
+
+    <div class="chips">
+      <div class="chip" data-route="money">Budget banani hai</div>
+      <div class="chip" data-route="decision">A ya B choose karna hai</div>
+      <div class="chip" data-route="student">Study plan karni hai</div>
+      <div class="chip" data-route="planner">Goals track karni hain</div>
+    </div>
+  </div>
+
+  <!-- DECISION MAKER -->
+  <section id="decision">
+    <div class="section-head"><span class="emoji">🧠</span><h2 class="fr">Decision Maker</h2></div>
+    <div class="section-sub">Do options do, factors add karo, aur weight do — hum recommend karenge.</div>
+    <div class="card">
+      <div class="vs-row">
+        <input type="text" id="optA" placeholder="Option A" value="Job" />
+        <input type="text" id="optB" placeholder="Option B" value="Freelancing" />
+      </div>
+      <div id="factorsList"></div>
+      <button class="btn ghost" id="addFactor" style="margin-top:6px;">+ Add Factor</button>
+      <button class="btn mint" id="calcDecision" style="margin-top:10px; width:100%;">Recommend</button>
+      <div class="result" id="decisionResult" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- MONEY TOOLS -->
+  <section id="money">
+    <div class="section-head"><span class="emoji">💰</span><h2 class="fr">Money Tools</h2></div>
+    <div class="section-sub">Apna monthly budget track karo, aur currency convert karo.</div>
+
+    <div class="card">
+      <div class="field-label">Monthly income</div>
+      <input type="number" id="income" placeholder="e.g. 50000" />
+      <div class="field-label" style="margin-top:14px;">Add expense</div>
+      <div class="row">
+        <input type="text" id="expName" placeholder="e.g. Rent" />
+        <input type="number" id="expAmt" placeholder="Amount" style="max-width:110px;" />
+        <button class="btn" id="addExpense">Add</button>
+      </div>
+      <div id="expenseList" style="margin-top:12px;"></div>
+      <div class="stat-grid">
+        <div class="stat"><div class="num" id="totalSpent">Rs 0</div><div class="lbl">Spent</div></div>
+        <div class="stat"><div class="num" id="totalLeft">Rs 0</div><div class="lbl">Remaining</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field-label">Currency Converter</div>
+      <div class="conv-row">
+        <input type="number" id="convAmt" placeholder="Amount" value="100" />
+        <select class="currency" id="convFrom">
+          <option value="USD">USD</option><option value="PKR" selected>PKR</option>
+          <option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AED">AED</option>
+        </select>
+        <span style="color:var(--dim);">→</span>
+        <select class="currency" id="convTo">
+          <option value="USD" selected>USD</option><option value="PKR">PKR</option>
+          <option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AED">AED</option>
+        </select>
+      </div>
+      <div class="conv-result" id="convResult">—</div>
+      <div style="font-size:10px; color:var(--dim); text-align:center; margin-top:4px;">Demo rates — not live</div>
+    </div>
+  </section>
+
+  <!-- STUDENT ZONE / PLANNER -->
+  <section id="student">
+    <div class="section-head"><span class="emoji">🎓</span><h2 class="fr">Study Planner</h2></div>
+    <div class="section-sub">Apne tasks/topics add karo, complete hote hi tick karo.</div>
+    <div class="card">
+      <div class="row">
+        <input type="text" id="taskInput" placeholder="e.g. Python loops revise karna" />
+        <button class="btn" id="addTask">Add</button>
+      </div>
+      <div id="taskList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section id="planner">
+    <div class="section-head"><span class="emoji">🗓️</span><h2 class="fr">Life Planner — Goals</h2></div>
+    <div class="section-sub">Bade goals ko chhote steps mein todo list ki tarah track karo.</div>
+    <div class="card">
+      <div class="row">
+        <input type="text" id="goalInput" placeholder="e.g. Salon website ka pehla client lena" />
+        <button class="btn mint" id="addGoal">Add</button>
+      </div>
+      <div id="goalList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head"><span class="emoji">🚧</span><h2 class="fr">Coming Soon</h2></div>
+    <div class="section-sub">In par kaam ho raha hai — pehle upar wale tools ko solid banaya ja raha hai.</div>
+    <div class="soon-grid">
+      <div class="soon-card"><span class="emoji">🤖</span><h3>AI Assistant</h3><p>Open-ended sawal jawab</p><div class="badge">Soon</div></div>
+      <div class="soon-card"><span class="emoji">💼</span><h3>Career Finder</h3><p>Skills → career suggestions</p><div class="badge">Soon</div></div>
+      <div class="soon-card"><span class="emoji">🎨</span><h3>Creator Tools</h3><p>Captions, ideas, prompts</p><div class="badge">Soon</div></div>
+      <div class="soon-card"><span class="emoji">🔎</span><h3>Smart Search</h3><p>Topics simple language mein</p><div class="badge">Soon</div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="brand fr">Life<span class="dot">Hub</span></div>
+    <p style="margin-top:8px;">You tell us what you want. We help you figure out what's next.</p>
+  </footer>
+
+<script>
+  // ---------- Command router ----------
+  const routes = [
+    { keys: ['budget','money','expense','kharcha','currency','convert'], id: 'money' },
+    { keys: ['choose','decide','ya','vs','decision'], id: 'decision' },
+    { keys: ['study','python','seekh','notes','subject','exam'], id: 'student' },
+    { keys: ['goal','plan','habit','trip','presentation','business idea'], id: 'planner' },
+  ];
+  function route(text){
+    const t = text.toLowerCase();
+    let match = routes.find(r => r.keys.some(k => t.includes(k)));
+    const msg = document.getElementById('routerMsg');
+    if (match){
+      msg.textContent = "Got it. Let's solve this — taking you there now.";
+      msg.classList.add('show');
+      document.getElementById(match.id).scrollIntoView({ behavior:'smooth', block:'start' });
+    } else {
+      msg.textContent = "Yeh feature abhi build ho raha hai — filhaal neeche diye gaye tools try karo.";
+      msg.classList.add('show');
+    }
+  }
+  document.getElementById('commandGo').addEventListener('click', () => {
+    const v = document.getElementById('commandInput').value.trim();
+    if (v) route(v);
+  });
+  document.getElementById('commandInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter'){ const v=e.target.value.trim(); if(v) route(v); }
+  });
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      document.getElementById(c.dataset.route).scrollIntoView({ behavior:'smooth', block:'start' });
+    });
+  });
+
+  // ---------- Decision Maker ----------
+  const factorsList = document.getElementById('factorsList');
+  let factorCount = 0;
+  function addFactorRow(name=''){
+    factorCount++;
+    const row = document.createElement('div');
+    row.className = 'factor-row';
+    row.innerHTML = `
+      <input type="text" placeholder="Factor e.g. Income" value="${name}" class="factorName" />
+      <select class="factorA"><option value="0">A: Low</option><option value="1">A: Mid</option><option value="2" selected>A: High</option></select>
+      <select class="factorB"><option value="0">B: Low</option><option value="1">B: Mid</option><option value="2" selected>B: High</option></select>
+    `;
+    factorsList.appendChild(row);
+  }
+  addFactorRow('Income potential');
+  addFactorRow('Stability');
+  addFactorRow('Freedom / flexibility');
+  document.getElementById('addFactor').addEventListener('click', () => addFactorRow());
+
+  document.getElementById('calcDecision').addEventListener('click', () => {
+    const a = document.getElementById('optA').value || 'Option A';
+    const b = document.getElementById('optB').value || 'Option B';
+    let scoreA = 0, scoreB = 0;
+    document.querySelectorAll('.factor-row').forEach(row => {
+      scoreA += +row.querySelector('.factorA').value;
+      scoreB += +row.querySelector('.factorB').value;
+    });
+    const total = scoreA + scoreB || 1;
+    const pctA = Math.round((scoreA/total)*100);
+    const pctB = 100 - pctA;
+    const winner = scoreA === scoreB ? "It's a close call — either could work" : (scoreA > scoreB ? a : b);
+    const res = document.getElementById('decisionResult');
+    res.style.display = 'block';
+    res.innerHTML = `
+      <div style="font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em;">Recommended</div>
+      <div class="winner">${winner}</div>
+      <div class="bar-wrap"><div class="bar-a" style="width:${pctA}%"></div><div class="bar-b" style="width:${pctB}%"></div></div>
+      <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--dim); margin-top:6px;">
+        <span>${a}: ${pctA}%</span><span>${b}: ${pctB}%</span>
+      </div>
+    `;
+  });
+
+  // ---------- Budget ----------
+  let expenses = [];
+  function renderExpenses(){
+    const list = document.getElementById('expenseList');
+    list.innerHTML = expenses.map((e,i) => `
+      <div class="expense-item"><span>${e.name}</span><span class="amt">Rs ${e.amt.toLocaleString()} <span style="cursor:pointer;color:var(--dim);" onclick="removeExpense(${i})">✕</span></span></div>
+    `).join('');
+    const spent = expenses.reduce((s,e)=>s+e.amt,0);
+    const income = +document.getElementById('income').value || 0;
+    document.getElementById('totalSpent').textContent = 'Rs ' + spent.toLocaleString();
+    document.getElementById('totalLeft').textContent = 'Rs ' + (income - spent).toLocaleString();
+  }
+  window.removeExpense = (i) => { expenses.splice(i,1); renderExpenses(); };
+  document.getElementById('addExpense').addEventListener('click', () => {
+    const name = document.getElementById('expName').value.trim();
+    const amt = +document.getElementById('expAmt').value;
+    if (!name || !amt) return;
+    expenses.push({name, amt});
+    document.getElementById('expName').value=''; document.getElementById('expAmt').value='';
+    renderExpenses();
+  });
+  document.getElementById('income').addEventListener('input', renderExpenses);
+
+  // ---------- Currency converter (demo static rates, base USD) ----------
+  const rates = { USD:1, PKR:278, EUR:0.92, GBP:0.79, AED:3.67 };
+  function convert(){
+    const amt = +document.getElementById('convAmt').value || 0;
+    const from = document.getElementById('convFrom').value;
+    const to = document.getElementById('convTo').value;
+    const usd = amt / rates[from];
+    const result = usd * rates[to];
+    document.getElementById('convResult').textContent = result.toLocaleString(undefined,{maximumFractionDigits:2}) + ' ' + to;
+  }
+  ['convAmt','convFrom','convTo'].forEach(id => document.getElementById(id).addEventListener('input', convert));
+  convert();
+
+  // ---------- Task list (generic, used for Study Planner + Goals) ----------
+  function setupTaskList(inputId, addBtnId, listId){
+    const items = [];
+    function render(){
+      const list = document.getElementById(listId);
+      list.innerHTML = items.map((t,i) => `
+        <div class="task ${t.done?'done':''}">
+          <div class="box" onclick="window.__toggle_${listId}(${i})"></div>
+          <div class="txt">${t.text}</div>
+          <div class="del" onclick="window.__del_${listId}(${i})">Remove</div>
+        </div>
+      `).join('') || `<div style="font-size:12px; color:var(--dim);">Koi item nahi — upar add karo.</div>`;
+    }
+    window[`__toggle_${listId}`] = (i) => { items[i].done = !items[i].done; render(); };
+    window[`__del_${listId}`] = (i) => { items.splice(i,1); render(); };
+    document.getElementById(addBtnId).addEventListener('click', () => {
+      const inp = document.getElementById(inputId);
+      const v = inp.value.trim();
+      if (!v) return;
+      items.push({ text:v, done:false });
+      inp.value='';
+      render();
+    });
+    render();
+  }
+  setupTaskList('taskInput','addTask','taskList');
+  setupTaskList('goalInput','addGoal','goalList');
+</script>
+</body>
+</html>
